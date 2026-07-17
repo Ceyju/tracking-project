@@ -1,0 +1,89 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    *, *::before, *::after { border-color: #000; }
+
+    html {
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+        @apply bg-canvas text-ink;
+        font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11', 'tnum';
+        -webkit-tap-highlight-color: transparent;
+        touch-action: manipulation;
+    }
+
+    [class*="rounded"], button, a, input, select, textarea { border-radius: 0 !important; }
+    [class*="shadow"] { box-shadow: none !important; }
+
+    ::selection { background: #FF3000; color: #000; }
+
+    :focus-visible {
+        outline: 2px solid #FF3000;
+        outline-offset: 2px;
+    }
+}
+
+@layer components {
+    .panel, .card, .card-hover {
+        @apply border-2 border-ink bg-canvas;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    .card-hover { @apply transition-colors duration-150 hover:bg-muted; }
+
+    .glass {
+        @apply border-2 border-ink bg-canvas;
+        backdrop-filter: none;
+        box-shadow: none;
+    }
+
+    .focus-ring { @apply focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal; }
+
+    .press-scale { @apply transition-transform duration-150 active:-translate-y-px; }
+
+    .swiss-label { @apply text-[11px] font-bold uppercase tracking-[0.18em]; }
+    .swiss-page-title { @apply text-4xl font-black uppercase leading-[0.88] tracking-[-0.055em] sm:text-6xl lg:text-7xl; }
+    .swiss-rule { @apply border-t-4 border-ink; }
+}
+
+@layer utilities {
+    .swiss-grid-pattern {
+        background-color: #F2F2F2;
+        background-image: linear-gradient(rgba(0,0,0,.055) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,.055) 1px, transparent 1px);
+        background-size: 24px 24px;
+    }
+
+    .swiss-dots {
+        background-color: #F2F2F2;
+        background-image: radial-gradient(rgba(0,0,0,.16) 1px, transparent 1px);
+        background-size: 16px 16px;
+    }
+
+    .swiss-diagonal {
+        background-color: #F2F2F2;
+        background-image: repeating-linear-gradient(45deg, transparent 0, transparent 9px, rgba(0,0,0,.08) 9px, rgba(0,0,0,.08) 10px);
+    }
+
+    .swiss-noise {
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.025'/%3E%3C/svg%3E");
+    }
+
+    .text-balance { text-wrap: balance; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
