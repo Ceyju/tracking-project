@@ -35,12 +35,15 @@ class DashboardController extends Controller
                 'destination_longitude' => $record->destination_longitude,
                 'updated_at' => $record->updated_at?->diffForHumans(),
             ]),
-            'riders' => User::query()->where('role', User::ROLE_RIDER)->with(['riderLocations' => fn ($q) => $q->latest('captured_at')->limit(1)])->get()->map(fn ($rider) => [
+            'riders' => User::query()->where('role', User::ROLE_RIDER)
+                ->withCount(['assignedDeliveryRecords as active_deliveries_count' => fn ($q) => $q->whereIn('status', $activeStatuses)])
+                ->with(['riderLocations' => fn ($q) => $q->latest('captured_at')->limit(1)])->get()->map(fn ($rider) => [
                 'id' => $rider->id,
                 'name' => $rider->name,
                 'availability' => $rider->availability,
                 'last_seen_at' => $rider->last_seen_at?->toIso8601String(),
                 'location' => $rider->riderLocations->first(),
+                'active_deliveries_count' => $rider->active_deliveries_count,
             ]),
             'settings' => OperationalSetting::current(),
         ]);

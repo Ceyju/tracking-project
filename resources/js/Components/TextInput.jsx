@@ -9,7 +9,7 @@ export default forwardRef(function TextInput({ type = 'text', className = '', is
         <input
             {...props}
             type={type}
-            className={`min-h-11 w-full border-2 border-black bg-white px-3 py-2 text-base text-black placeholder:text-gray-500 transition-colors duration-150 focus:border-signal focus:outline-none focus:ring-0 disabled:bg-muted disabled:text-gray-600 ${className}`}
+            className={`console-input transition-colors duration-200 disabled:bg-muted disabled:text-black/60 ${className}`}
             ref={localRef}
         />
     );

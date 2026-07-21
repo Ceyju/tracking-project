@@ -16,10 +16,26 @@ class DeliveryRecordController extends Controller
 {
     public function index()
     {
+        $activeStatuses = [DeliveryRecord::STATUS_OFFERED, DeliveryRecord::STATUS_ACCEPTED, DeliveryRecord::STATUS_PICKED_UP, DeliveryRecord::STATUS_IN_TRANSIT];
+
         return Inertia::render('Records/Index', [
             'records' => DeliveryRecord::query()->with(['assignedRider', 'client', 'items', 'proofs', 'offers.rider', 'events' => fn ($q) => $q->latest()])->latest('date')->latest()->get()->map(fn ($record) => $this->recordPayload($record)),
             'clients' => Client::where('is_active', true)->orderBy('name')->get(),
-            'riders' => User::where('role', User::ROLE_RIDER)->where('is_active', true)->orderBy('name')->get(['id', 'name', 'email', 'availability', 'last_seen_at']),
+            'riders' => User::where('role', User::ROLE_RIDER)->where('is_active', true)
+                ->withCount(['assignedDeliveryRecords as active_deliveries_count' => fn ($q) => $q->whereIn('status', $activeStatuses)])
+                ->with(['riderLocations' => fn ($q) => $q->latest('captured_at')->limit(1)])
+                ->orderBy('name')->get()->map(fn ($rider) => [
+                    'id' => $rider->id,
+                    'name' => $rider->name,
+                    'email' => $rider->email,
+                    'availability' => $rider->availability,
+                    'last_seen_at' => $rider->last_seen_at?->toIso8601String(),
+                    'active_deliveries_count' => $rider->active_deliveries_count,
+                    'location' => $rider->riderLocations->first() ? [
+                        'latitude' => $rider->riderLocations->first()->latitude,
+                        'longitude' => $rider->riderLocations->first()->longitude,
+                    ] : null,
+                ]),
             'statuses' => $this->statuses(),
             'settings' => OperationalSetting::current(),
         ]);
