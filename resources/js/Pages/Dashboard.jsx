@@ -29,7 +29,7 @@ export default function Dashboard({ metrics, deliveries = [], riders = [], setti
             <Head title="Live operations" />
             <div className="telemetry-strip grid-cols-2 lg:grid-cols-4">
                 <MetricBlock label="Attention" value={metrics.attention} detail="Requires action" tone={metrics.attention ? 'signal' : 'default'} />
-                <MetricBlock label="Offered" value={metrics.offered} detail="Awaiting rider" />
+                <MetricBlock label="Offered" value={metrics.offered} detail="Awaiting field manager" />
                 <MetricBlock label="Active custody" value={metrics.active} detail="Moving now" tone="dark" />
                 <MetricBlock label="Completed" value={metrics.completed} detail="Today" />
             </div>
@@ -51,8 +51,8 @@ export default function Dashboard({ metrics, deliveries = [], riders = [], setti
                     </aside>
                 </div>
                 <section className="mt-3 border border-console-line bg-console-raised p-3" aria-labelledby="rider-deck-title">
-                    <div className="mb-3 flex items-center justify-between text-paper"><div className="flex items-center gap-3"><Bike className="h-5 w-5 text-signal" /><div><p className="font-mono text-[8px] uppercase tracking-[.2em] text-signal">Field personnel</p><h2 id="rider-deck-title" className="font-display text-2xl font-bold uppercase">Rider roster</h2></div></div><span className="font-mono text-[9px] uppercase tracking-wider text-paper/60">{riders.length} registered</span></div>
-                    {riders.length ? <div className="rider-deck flex gap-3 overflow-x-auto pb-2">{riders.map((rider) => <RiderCard key={rider.id} rider={rider} />)}</div> : <div className="border border-console-line p-5 text-paper"><Route className="h-6 w-6 text-signal" /><p className="mt-3 text-sm">No riders are registered for field operations.</p></div>}
+                    <div className="mb-3 flex items-center justify-between text-paper"><div className="flex items-center gap-3"><Bike className="h-5 w-5 text-signal" /><div><p className="font-mono text-[8px] uppercase tracking-[.2em] text-signal">Field personnel</p><h2 id="rider-deck-title" className="font-display text-2xl font-bold uppercase">Field manager roster</h2></div></div><span className="font-mono text-[9px] uppercase tracking-wider text-paper/60">{riders.length} registered</span></div>
+                    {riders.length ? <div className="rider-deck flex gap-3 overflow-x-auto pb-2">{riders.map((rider) => <RiderCard key={rider.id} rider={rider} />)}</div> : <div className="border border-console-line p-5 text-paper"><Route className="h-6 w-6 text-signal" /><p className="mt-3 text-sm">No field managers are registered for field operations.</p></div>}
                 </section>
             </div>
         </AuthenticatedLayout>

@@ -15,6 +15,9 @@ class DeliveryProof extends Model
     protected $fillable = [
         'delivery_record_id',
         'uploaded_by',
+        'capture_uuid',
+        'mobile_device_id',
+        'capture_source',
         'recipient_name',
         'disk',
         'path',
@@ -22,6 +25,10 @@ class DeliveryProof extends Model
         'signature_path',
         'mime_type',
         'size',
+        'sha256',
+        'captured_at',
+        'finalized_at',
+        'is_final',
         'latitude',
         'longitude',
     ];
@@ -31,6 +38,9 @@ class DeliveryProof extends Model
         return [
             'latitude' => 'decimal:7',
             'longitude' => 'decimal:7',
+            'captured_at' => 'datetime',
+            'finalized_at' => 'datetime',
+            'is_final' => 'boolean',
         ];
     }
 

@@ -4,7 +4,7 @@
 
 *Commissioned project / personal take on a delivery operations platform.*
 
-A real-time delivery dispatch and tracking system for managing field field managers. Built for operations teams to dispatch deliveries, track field managers via GPS, collect proof-of-delivery, and provide customers with status visibility.
+A real-time delivery dispatch and tracking system for managing field managers. Built for operations teams to dispatch deliveries, track field managers via GPS, collect proof-of-delivery, and provide customers with status visibility.
 
 **V2.0 notes**
 
@@ -17,8 +17,8 @@ Laravel 12 · React 18 (Inertia.js) · Tailwind CSS · SQL Server · Leaflet
 ## Features
 
 - **Delivery lifecycle management** — Full status workflow: draft → offered → accepted → picked up → in transit → delivered / failed / cancelled
-- **Rider offer/accept workflow** — Dispatchers assign deliveries via offers; field managers accept or reject through the mobile API
-- **Real-time GPS tracking** — Live rider positions displayed on an interactive Leaflet map
+- **Field manager offer/accept workflow** — Dispatchers assign deliveries via offers; field managers accept or reject through the mobile API
+- **Real-time GPS tracking** — Live field manager positions displayed on an interactive Leaflet map
 - **Proof-of-delivery** — Photo and recipient signature upload, geotagged and stored with each delivery
 - **Public tracking page** — End customers can look up delivery status by tracking number
 - **Audit trail** — Every status change and action is logged with timestamps and source identification
@@ -26,7 +26,7 @@ Laravel 12 · React 18 (Inertia.js) · Tailwind CSS · SQL Server · Leaflet
 - **Operational settings** — Configurable office location, map tile source, polling intervals, stale/offline thresholds
 - **Workflow simulator** — Built-in tool to step through the entire delivery lifecycle for testing and demos
 
-## Upcoming
+## Mobile companion
 
-- **Companion mobile app** for field managers (accepting offers, streaming GPS, capturing proof-of-delivery on the go)
+The Expo/React Native application lives in [`mobile/`](mobile/README.md). It supports Android and iOS registration, approval-gated login, work-time and location tracking, ordered client queues, delivery/interview workflows, touch signatures, and irreversible camera evidence.
 g

@@ -1,30 +1,61 @@
 import Button from '@/Components/Button';
 import InputError from '@/Components/InputError';
 import TextInput from '@/Components/TextInput';
-import { EmptyState, MetricBlock, PageHeader, SectionCode, StatusTag } from '@/Components/Swiss';
+import { EmptyState, MetricBlock, PageHeader, SectionCode } from '@/Components/Swiss';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { Head, useForm, usePage } from '@inertiajs/react';
-import { Bike, Pencil, Plus, Radio, X } from 'lucide-react';
-import { useState } from 'react';
+import { Head, router, useForm, usePage } from '@inertiajs/react';
+import { Bike, Check, Clock3, Pencil, Plus, Radio, ShieldX, UserCheck, X } from 'lucide-react';
+import { useMemo, useState } from 'react';
 
 const inputClass = 'min-h-11 w-full border-2 border-black bg-white px-3 py-2 text-base focus:border-signal focus:outline-none focus:ring-0';
 function Field({ label, error, children }) { return <label className="block"><span className="swiss-label">{label}</span><div className="mt-2">{children}</div><InputError message={error} className="mt-2" /></label>; }
+
+function ApprovalBadge({ status }) {
+    const tones = { approved: 'bg-success text-white', pending: 'bg-amber text-black', rejected: 'bg-failure text-white', suspended: 'bg-black text-white' };
+    return <span className={`border-2 border-black px-2 py-1 font-mono text-[9px] font-bold uppercase tracking-wider ${tones[status] ?? 'bg-muted'}`}>{status}</span>;
+}
 
 export default function RidersIndex({ riders = [] }) {
     const { flash = {} } = usePage().props;
     const [editing, setEditing] = useState(null);
     const { data, setData, post, patch, processing, errors, reset, clearErrors } = useForm({ name: '', email: '', password: '', availability: 'available', is_active: true });
+    const pending = useMemo(() => riders.filter((rider) => rider.approval_status === 'pending'), [riders]);
+    const approved = useMemo(() => riders.filter((rider) => rider.approval_status === 'approved'), [riders]);
+    const online = approved.filter((rider) => rider.current_shift).length;
     const clear = () => { setEditing(null); clearErrors(); reset(); };
     const edit = (rider) => { setEditing(rider); setData({ name: rider.name, email: rider.email, password: '', availability: rider.availability, is_active: rider.is_active }); };
     const submit = (event) => { event.preventDefault(); const options = { preserveScroll: true, onSuccess: clear }; editing ? patch(route('riders.update', editing.id), options) : post(route('riders.store'), options); };
-    const online = riders.filter((rider) => rider.last_seen_at && Date.now() - new Date(rider.last_seen_at).getTime() < 300000).length;
+    const approve = (rider) => router.patch(route('riders.approve', rider.id), {}, { preserveScroll: true });
+    const reject = (rider) => router.patch(route('riders.reject', rider.id), { reason: 'Registration rejected by an administrator.' }, { preserveScroll: true });
+    const suspend = (rider) => router.patch(route('riders.suspend', rider.id), {}, { preserveScroll: true });
 
-    return <AuthenticatedLayout header="Riders" code="OPS/04"><Head title="Riders" />
-        <PageHeader code="OPS/04 — FIELD TEAM" title="Riders" description="Provision rider access, inspect live availability, and balance the active custody workload." meta={`${riders.length} rider accounts`} />
-        <div className="grid grid-cols-3 border-b-4 border-black"><MetricBlock label="Roster" value={riders.length} /><MetricBlock label="Online" value={online} tone="signal" /><MetricBlock label="Busy" value={riders.filter((rider) => rider.active_deliveries_count > 0).length} tone="dark" /></div>
-        {flash.success && <div className="border-b-4 border-black bg-green-50 p-4 font-bold text-green-900">{flash.success}</div>}
-        <div className="grid xl:grid-cols-[400px_1fr]"><section className="border-b-4 border-black p-5 sm:p-7 xl:border-b-0 xl:border-r-4"><div className="flex justify-between"><div><SectionCode>{editing ? 'Edit rider' : 'New rider'}</SectionCode><h2 className="mt-2 text-3xl font-black uppercase">Account access</h2></div>{editing && <Button variant="icon" onClick={clear}><X className="h-5 w-5" /></Button>}</div><form onSubmit={submit} className="mt-7 space-y-5"><Field label="Full name" error={errors.name}><TextInput value={data.name} onChange={(e) => setData('name', e.target.value)} required /></Field><Field label="Email" error={errors.email}><TextInput type="email" value={data.email} onChange={(e) => setData('email', e.target.value)} required /></Field><Field label={editing ? 'New password (optional)' : 'Temporary password'} error={errors.password}><TextInput type="password" value={data.password} onChange={(e) => setData('password', e.target.value)} required={!editing} /></Field><Field label="Availability" error={errors.availability}><select className={inputClass} value={data.availability} onChange={(e) => setData('availability', e.target.value)}><option value="available">Available</option><option value="unavailable">Unavailable</option></select></Field>{editing && <label className="flex min-h-11 items-center gap-3 border-2 border-black px-3"><input type="checkbox" checked={data.is_active} onChange={(e) => setData('is_active', e.target.checked)} className="h-5 w-5 border-2 border-black text-signal focus:ring-0" /><span className="swiss-label">Account active</span></label>}<Button type="submit" disabled={processing} className="w-full"><Plus className="h-4 w-4" />{editing ? 'Save rider' : 'Create rider'}</Button></form></section>
-            <section className="p-5 sm:p-7"><SectionCode>Live roster</SectionCode><h2 className="mt-2 border-b-4 border-black pb-5 text-3xl font-black uppercase">Availability board</h2>{riders.length ? <div className="mt-5 grid md:grid-cols-2 2xl:grid-cols-3">{riders.map((rider) => { const location = rider.rider_locations?.[0]; const isOnline = rider.last_seen_at && Date.now() - new Date(rider.last_seen_at).getTime() < 300000; return <article key={rider.id} className="border-2 border-black p-5 md:-ml-0.5 md:-mt-0.5"><div className="flex items-start justify-between"><div className={`flex h-12 w-12 items-center justify-center border-2 border-black ${isOnline ? 'bg-signal' : 'bg-muted'}`}><Bike className="h-6 w-6" /></div><span className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider"><span className={`h-3 w-3 border-2 border-black ${isOnline ? 'bg-success' : 'bg-white'}`} />{isOnline ? 'Online' : 'Offline'}</span></div><h3 className="mt-7 text-2xl font-black uppercase">{rider.name}</h3><p className="mt-1 text-sm">{rider.email}</p><div className="mt-5 grid grid-cols-2 border-2 border-black text-center"><div className="border-r-2 border-black p-3"><p className="swiss-label">Workload</p><p className="mt-2 text-2xl font-black tabular-nums">{rider.active_deliveries_count}</p></div><div className="p-3"><p className="swiss-label">State</p><p className="mt-3 text-xs font-bold uppercase">{rider.availability}</p></div></div><p className="mt-4 flex items-center gap-2 text-xs"><Radio className="h-4 w-4" />{location ? `${location.latitude}, ${location.longitude}` : 'No GPS sample'}</p><Button variant="secondary" className="mt-5 w-full" onClick={() => edit(rider)}><Pencil className="h-4 w-4" />Edit rider</Button></article>; })}</div> : <div className="mt-5"><EmptyState icon={Bike} title="No riders" description="Create the first rider account to begin dispatching." /></div>}</section>
+    return <AuthenticatedLayout header="Field Managers" code="OPS/04"><Head title="Field Managers" />
+        <PageHeader code="OPS/04 — FIELD TEAM" title="Field Managers" description="Approve mobile registrations, inspect live shifts, and balance the active client queue." meta={`${pending.length} pending / ${approved.length} approved`} />
+        <div className="grid grid-cols-3 border-b-4 border-black"><MetricBlock label="Approved" value={approved.length} /><MetricBlock label="On duty" value={online} tone="signal" /><MetricBlock label="Pending" value={pending.length} tone="dark" /></div>
+        {flash.success && <div className="border-b-4 border-black bg-success p-4 font-bold text-white">{flash.success}</div>}
+        <div className="grid xl:grid-cols-[400px_1fr]">
+            <section className="border-b-4 border-black p-5 sm:p-7 xl:border-b-0 xl:border-r-4">
+                <div className="flex justify-between"><div><SectionCode>{editing ? 'Edit field manager' : 'Manual account'}</SectionCode><h2 className="mt-2 text-3xl font-black uppercase">Account access</h2></div>{editing && <Button variant="icon" onClick={clear}><X className="h-5 w-5" /></Button>}</div>
+                <p className="mt-4 border-l-4 border-signal pl-4 text-sm leading-6">Mobile self-registration appears in the approval queue. Use this form only when operations creates an account directly.</p>
+                <form onSubmit={submit} className="mt-7 space-y-5">
+                    <Field label="Full name" error={errors.name}><TextInput value={data.name} onChange={(event) => setData('name', event.target.value)} required /></Field>
+                    <Field label="Email" error={errors.email}><TextInput type="email" value={data.email} onChange={(event) => setData('email', event.target.value)} required /></Field>
+                    <Field label={editing ? 'New password (optional)' : 'Temporary password'} error={errors.password}><TextInput type="password" value={data.password} onChange={(event) => setData('password', event.target.value)} required={!editing} /></Field>
+                    <Field label="Availability" error={errors.availability}><select className={inputClass} value={data.availability} onChange={(event) => setData('availability', event.target.value)}><option value="available">Available</option><option value="unavailable">Unavailable</option></select></Field>
+                    {editing && <label className="flex min-h-11 items-center gap-3 border-2 border-black px-3"><input type="checkbox" checked={data.is_active} onChange={(event) => setData('is_active', event.target.checked)} className="h-5 w-5 border-2 border-black text-signal focus:ring-0" /><span className="swiss-label">Account active</span></label>}
+                    <Button type="submit" disabled={processing} className="w-full"><Plus className="h-4 w-4" />{editing ? 'Save field manager' : 'Create field manager'}</Button>
+                </form>
+            </section>
+            <div>
+                <section className="border-b-4 border-black bg-paper-bright p-5 sm:p-7">
+                    <SectionCode>Mobile registration queue</SectionCode><h2 className="mt-2 text-3xl font-black uppercase">Approval required</h2>
+                    {pending.length ? <div className="mt-5 grid gap-3">{pending.map((rider) => <article key={rider.id} className="grid gap-4 border-2 border-black bg-paper p-4 lg:grid-cols-[1fr_auto] lg:items-center"><div><div className="flex flex-wrap items-center gap-3"><h3 className="font-display text-2xl font-bold uppercase">{rider.name}</h3><ApprovalBadge status={rider.approval_status} /></div><p className="mt-2 text-sm">{rider.email} · {rider.mobile_number || 'No mobile'} · ID {rider.employee_id || 'not supplied'}</p><p className="mt-2 font-mono text-[9px] uppercase tracking-wider text-black/60">Admin review required / consent {rider.privacy_consent_at ? 'recorded' : 'missing'}</p></div><div className="grid grid-cols-2 gap-2"><Button onClick={() => approve(rider)}><UserCheck className="h-4 w-4" />Approve</Button><Button variant="danger" onClick={() => reject(rider)}><ShieldX className="h-4 w-4" />Reject</Button></div></article>)}</div> : <div className="mt-5"><EmptyState icon={UserCheck} title="Queue clear" description="New field manager registrations will appear here for approval." /></div>}
+                </section>
+                <section className="p-5 sm:p-7">
+                    <SectionCode>Live roster</SectionCode><h2 className="mt-2 border-b-4 border-black pb-5 text-3xl font-black uppercase">Availability board</h2>
+                    {approved.length ? <div className="mt-5 grid md:grid-cols-2 2xl:grid-cols-3">{approved.map((rider) => { const location = rider.rider_locations?.[0]; const onDuty = Boolean(rider.current_shift); return <article key={rider.id} className="border-2 border-black p-5 md:-ml-0.5 md:-mt-0.5"><div className="flex items-start justify-between"><div className={`flex h-12 w-12 items-center justify-center border-2 border-black ${onDuty ? 'bg-signal' : 'bg-muted'}`}><Bike className="h-6 w-6" /></div><ApprovalBadge status={rider.approval_status} /></div><h3 className="mt-6 text-2xl font-black uppercase">{rider.name}</h3><p className="mt-1 text-sm">{rider.email}</p><div className="mt-5 grid grid-cols-2 border-2 border-black text-center"><div className="border-r-2 border-black p-3"><p className="swiss-label">Queue</p><p className="mt-2 text-2xl font-black tabular-nums">{rider.active_deliveries_count}</p></div><div className="p-3"><p className="swiss-label">Shift</p><p className="mt-3 text-xs font-bold uppercase">{onDuty ? 'On duty' : 'Off duty'}</p></div></div>{onDuty && <p className="mt-4 flex items-center gap-2 text-xs"><Clock3 className="h-4 w-4" />Since {new Date(rider.current_shift.clocked_in_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>}<p className="mt-3 flex items-center gap-2 text-xs"><Radio className="h-4 w-4" />{location ? `${location.latitude}, ${location.longitude}` : 'No GPS sample'}</p><div className="mt-5 grid grid-cols-2 gap-2"><Button variant="secondary" onClick={() => edit(rider)}><Pencil className="h-4 w-4" />Edit</Button><Button variant="danger" onClick={() => suspend(rider)}><ShieldX className="h-4 w-4" />Suspend</Button></div></article>; })}</div> : <div className="mt-5"><EmptyState icon={Bike} title="No approved field managers" description="Approve a mobile registration or create an account directly." /></div>}
+                </section>
+            </div>
         </div>
     </AuthenticatedLayout>;
 }

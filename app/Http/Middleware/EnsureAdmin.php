@@ -10,7 +10,7 @@ class EnsureAdmin
 {
     public function handle(Request $request, Closure $next): Response
     {
-        abort_if($request->user()?->isRider(), 403, 'Rider accounts cannot access administration.');
+        abort_if($request->user()?->isRider(), 403, 'Field manager accounts cannot access administration.');
         return $next($request);
     }
 }

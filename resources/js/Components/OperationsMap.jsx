@@ -4,7 +4,7 @@ import { MapContainer, Marker, Polyline, Popup, TileLayer, useMapEvents } from '
 function markerIcon(marker = {}, selected = false) {
     const alert = ['failed', 'needs_reassignment'].includes(marker.status);
     const complete = marker.status === 'delivered';
-    const label = marker.initials || (marker.kind === 'rider' ? 'R' : marker.kind === 'office' ? 'HQ' : 'D');
+    const label = marker.initials || (marker.kind === 'rider' ? 'FM' : marker.kind === 'office' ? 'HQ' : 'D');
     const size = selected ? 36 : 28;
     return L.divIcon({
         className: '',

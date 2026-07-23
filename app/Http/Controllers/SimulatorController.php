@@ -20,17 +20,17 @@ class SimulatorController extends Controller
         if ($action === 'accept' && $deliveryRecord->status === DeliveryRecord::STATUS_OFFERED) {
             $deliveryRecord->offers()->where('status', DeliveryOffer::PENDING)->latest()->first()?->update(['status' => DeliveryOffer::ACCEPTED, 'responded_at' => now()]);
             $deliveryRecord->update(['status' => DeliveryRecord::STATUS_ACCEPTED, 'accepted_at' => now()]);
-            $this->event($deliveryRecord, 'accepted', 'Mock rider accepted delivery');
+            $this->event($deliveryRecord, 'accepted', 'Mock field manager accepted delivery');
         } elseif ($action === 'reject' && $deliveryRecord->status === DeliveryRecord::STATUS_OFFERED) {
             $deliveryRecord->offers()->where('status', DeliveryOffer::PENDING)->latest()->first()?->update(['status' => DeliveryOffer::REJECTED, 'responded_at' => now(), 'response_note' => 'Simulator rejection']);
             $deliveryRecord->update(['status' => DeliveryRecord::STATUS_NEEDS_REASSIGNMENT, 'assigned_rider_id' => null]);
-            $this->event($deliveryRecord, 'needs_reassignment', 'Mock rider declined delivery');
+            $this->event($deliveryRecord, 'needs_reassignment', 'Mock field manager declined delivery');
         } elseif ($action === 'pickup' && $deliveryRecord->status === DeliveryRecord::STATUS_ACCEPTED) {
             $deliveryRecord->update(['status' => DeliveryRecord::STATUS_PICKED_UP, 'picked_up_at' => now()]);
-            $this->event($deliveryRecord, 'picked_up', 'Mock rider collected files');
+            $this->event($deliveryRecord, 'picked_up', 'Mock field manager collected files');
         } elseif ($action === 'start' && $deliveryRecord->status === DeliveryRecord::STATUS_PICKED_UP) {
             $deliveryRecord->update(['status' => DeliveryRecord::STATUS_IN_TRANSIT]);
-            $this->event($deliveryRecord, 'in_transit', 'Mock rider started route');
+            $this->event($deliveryRecord, 'in_transit', 'Mock field manager started route');
         } elseif (in_array($action, ['move', 'stale'], true) && $deliveryRecord->assigned_rider_id) {
             $step = min($deliveryRecord->locations()->count() + 1, 10) / 10;
             $lat = (float) ($deliveryRecord->origin_latitude ?: 14.5995) + (((float) ($deliveryRecord->destination_latitude ?: 14.6095) - (float) ($deliveryRecord->origin_latitude ?: 14.5995)) * $step);

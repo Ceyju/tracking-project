@@ -30,7 +30,7 @@ class ReportController extends Controller
         $records = DeliveryRecord::query()->when($request->date('from'), fn ($q, $from) => $q->whereDate('date', '>=', $from))->when($request->date('to'), fn ($q, $to) => $q->whereDate('date', '<=', $to))->get();
         return response()->streamDownload(function () use ($records) {
             $out = fopen('php://output', 'w');
-            fputcsv($out, ['Tracking number', 'Date', 'Client', 'Rider', 'Status', 'Delivered at']);
+            fputcsv($out, ['Tracking number', 'Date', 'Client', 'Field manager', 'Status', 'Delivered at']);
             foreach ($records as $record) fputcsv($out, [$record->tracking_number, $record->date?->format('Y-m-d'), $record->client_name, $record->assigned_rider, $record->status, $record->delivered_at]);
             fclose($out);
         }, 'mk-geo-deliveries.csv', ['Content-Type' => 'text/csv']);

@@ -26,28 +26,20 @@ class UserFactory extends Factory
     {
         return [
             'name' => fake()->name(),
-            'email' => fake()->unique()->safeEmail(),
-            'email_verified_at' => now(),
+            'email' => fake()->unique()->userName().'@gmail.com',
             'password' => static::$password ??= Hash::make('password'),
             'role' => User::ROLE_TEAM_LEAD,
+            'is_active' => true,
+            'approval_status' => 'approved',
             'remember_token' => Str::random(10),
         ];
-    }
-
-    /**
-     * Indicate that the model's email address should be unverified.
-     */
-    public function unverified(): static
-    {
-        return $this->state(fn (array $attributes) => [
-            'email_verified_at' => null,
-        ]);
     }
 
     public function rider(): static
     {
         return $this->state(fn (array $attributes) => [
             'role' => User::ROLE_RIDER,
+            'approval_status' => 'approved',
         ]);
     }
 

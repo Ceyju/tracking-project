@@ -7,6 +7,7 @@ use App\Models\Client;
 use App\Models\DeliveryOffer;
 use App\Models\DeliveryRecord;
 use App\Models\OperationalSetting;
+use App\Models\InterviewTemplate;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -26,14 +27,13 @@ class DatabaseSeeder extends Seeder
             'name' => 'Test User',
             'role' => User::ROLE_TEAM_LEAD,
             'password' => Hash::make('password'),
-            'email_verified_at' => now(),
         ]);
 
         $riders = collect([
-            ['name' => 'Demo Rider', 'email' => 'rider@example.com'],
+            ['name' => 'Demo Field Manager', 'email' => 'rider@example.com'],
             ['name' => 'Mika Santos', 'email' => 'mika@example.com'],
             ['name' => 'Joel Reyes', 'email' => 'joel@example.com'],
-        ])->map(fn ($data) => User::updateOrCreate(['email' => $data['email']], [...$data, 'role' => User::ROLE_RIDER, 'availability' => 'available', 'password' => Hash::make('password'), 'email_verified_at' => now()]));
+        ])->map(fn ($data) => User::updateOrCreate(['email' => $data['email']], [...$data, 'role' => User::ROLE_RIDER, 'availability' => 'available', 'password' => Hash::make('password')]));
 
         $clients = collect([
             ['name' => 'Northstar Legal', 'account_number' => 'NS-2048', 'contact_name' => 'Ana Cruz', 'address' => 'Makati Avenue, Makati City', 'latitude' => 14.5547, 'longitude' => 121.0244],
@@ -42,6 +42,13 @@ class DatabaseSeeder extends Seeder
         ])->map(fn ($data) => Client::updateOrCreate(['account_number' => $data['account_number']], $data));
 
         OperationalSetting::current()->update(['mock_mode' => true]);
+
+        $interviewTemplate = InterviewTemplate::updateOrCreate(['name' => 'Client field interview'], ['description' => 'Standard client verification and interview record.', 'is_active' => true]);
+        collect([
+            ['label' => 'Purpose of the visit confirmed?', 'type' => 'yes_no', 'position' => 1],
+            ['label' => 'Interview outcome', 'type' => 'single_choice', 'options' => ['completed', 'rescheduled', 'declined'], 'position' => 2],
+            ['label' => 'Information gathered', 'type' => 'long_text', 'position' => 3],
+        ])->each(fn ($question) => $interviewTemplate->questions()->updateOrCreate(['position' => $question['position']], [...$question, 'is_required' => true]));
 
         if (DeliveryRecord::count() === 0) foreach ([
             [DeliveryRecord::STATUS_OFFERED, 0, 0],

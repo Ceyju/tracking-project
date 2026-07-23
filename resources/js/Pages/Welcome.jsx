@@ -4,7 +4,7 @@ import { Head, Link } from '@inertiajs/react';
 import { ArrowRight, FileCheck2, MapPinned, Radio, Route, ShieldCheck } from 'lucide-react';
 
 export default function Welcome({ canLogin }) {
-    const methods = [[Route, 'Dispatch', 'Offer a custody run to an available rider.'], [MapPinned, 'Track', 'See field position and custody state together.'], [FileCheck2, 'Confirm', 'Retain recipient, timestamp, signature, and proof.']];
+    const methods = [[Route, 'Dispatch', 'Offer a custody run to an available field manager.'], [MapPinned, 'Track', 'See field position and custody state together.'], [FileCheck2, 'Confirm', 'Retain recipient, timestamp, signature, and proof.']];
     return (
         <main className="console-shell min-h-screen p-2 text-paper sm:p-4"><Head title="MK Geo" /><div className="console-screen overflow-hidden">
             <header className="flex min-h-16 flex-wrap items-center justify-between border-b border-console-line bg-console px-4 sm:px-6"><div className="flex items-center gap-3"><ApplicationLogo className="h-10 w-10" /><span><strong className="block font-display text-2xl uppercase tracking-wide">MK/GEO</strong><span className="block font-mono text-[8px] uppercase tracking-[.2em] text-signal">File custody network</span></span></div><nav className="flex min-h-14 items-center gap-2">{canLogin && <Button as={Link} href={route('login')} variant="quiet">Admin login</Button>}<Button as={Link} href={route('tracking.lookup')}>Track file <ArrowRight className="h-4 w-4" /></Button></nav></header>

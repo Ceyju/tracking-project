@@ -40,8 +40,9 @@ class DeliveryWorkflowTest extends TestCase
 
         $this->assertNotNull($record->tracking_number);
         $this->assertNotNull($record->tracking_token);
-        $this->assertSame(DeliveryRecord::STATUS_ASSIGNED, $record->status);
+        $this->assertSame(DeliveryRecord::STATUS_ACCEPTED, $record->status);
         $this->assertSame($rider->id, $record->assigned_rider_id);
+        $this->assertDatabaseHas('field_visits', ['delivery_record_id' => $record->id, 'field_manager_id' => $rider->id, 'state' => 'queued']);
     }
 
     public function test_rider_api_only_returns_assigned_jobs(): void

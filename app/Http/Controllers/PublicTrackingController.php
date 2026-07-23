@@ -68,8 +68,8 @@ class PublicTrackingController extends Controller
                 'proofs' => $record->status === DeliveryRecord::STATUS_DELIVERED
                     ? $record->proofs->map(fn ($proof) => [
                         'id' => $proof->id,
-                        'url' => $proof->url(),
-                        'signature_url' => $proof->signatureUrl(),
+                        'url' => route('tracking.evidence', [$record->tracking_token, $proof, 'photo']),
+                        'signature_url' => $proof->signature_path ? route('tracking.evidence', [$record->tracking_token, $proof, 'signature']) : null,
                         'recipient_name' => $proof->recipient_name,
                         'latitude' => $proof->latitude,
                         'longitude' => $proof->longitude,

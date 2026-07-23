@@ -29,9 +29,17 @@ class OperationsWorkflowTest extends TestCase
 
         $response->assertRedirect(route('records.index'));
         $record = DeliveryRecord::first();
-        $this->assertSame(DeliveryRecord::STATUS_OFFERED, $record->status);
+        $this->assertSame(DeliveryRecord::STATUS_ACCEPTED, $record->status);
         $this->assertCount(2, $record->items);
-        $this->assertDatabaseHas('delivery_offers', ['delivery_record_id' => $record->id, 'rider_id' => $rider->id, 'status' => DeliveryOffer::PENDING]);
+        $this->assertDatabaseHas('delivery_offers', ['delivery_record_id' => $record->id, 'rider_id' => $rider->id, 'status' => DeliveryOffer::ACCEPTED]);
+        $this->assertDatabaseHas('field_visits', ['delivery_record_id' => $record->id, 'field_manager_id' => $rider->id, 'queue_position' => 1]);
+
+        $visit = $record->fieldVisit()->firstOrFail();
+        $this->actingAs($rider, 'sanctum')
+            ->getJson("/api/v2/mobile/assignments/{$visit->id}")
+            ->assertOk()
+            ->assertJsonPath('data.client_name', 'Client North')
+            ->assertJsonPath('data.items.0.name', 'Signed contract');
     }
 
     public function test_rider_can_accept_offer_and_follow_custody_sequence(): void

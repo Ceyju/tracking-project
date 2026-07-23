@@ -35,7 +35,7 @@ class RiderAssignmentController extends Controller
             $deliveryRecord->offers()->where('rider_id', $request->user()->id)->where('status', DeliveryOffer::PENDING)->latest()->firstOrFail()->update(['status' => DeliveryOffer::ACCEPTED, 'responded_at' => now()]);
             $deliveryRecord->update(['status' => DeliveryRecord::STATUS_ACCEPTED, 'accepted_at' => now()]);
             $request->user()->update(['availability' => 'busy', 'last_seen_at' => now()]);
-            $this->event($deliveryRecord, $request, DeliveryRecord::STATUS_ACCEPTED, 'Rider accepted delivery');
+            $this->event($deliveryRecord, $request, DeliveryRecord::STATUS_ACCEPTED, 'Field manager accepted delivery');
         });
         return response()->json(['data' => $this->payload($deliveryRecord->fresh())]);
     }
@@ -48,7 +48,7 @@ class RiderAssignmentController extends Controller
         DB::transaction(function () use ($request, $deliveryRecord, $data) {
             $deliveryRecord->offers()->where('rider_id', $request->user()->id)->where('status', DeliveryOffer::PENDING)->latest()->firstOrFail()->update(['status' => DeliveryOffer::REJECTED, 'responded_at' => now(), 'response_note' => $data['reason'] ?? null]);
             $deliveryRecord->update(['status' => DeliveryRecord::STATUS_NEEDS_REASSIGNMENT, 'assigned_rider_id' => null]);
-            $this->event($deliveryRecord, $request, DeliveryRecord::STATUS_NEEDS_REASSIGNMENT, 'Rider declined; reassignment required', $data['reason'] ?? null);
+            $this->event($deliveryRecord, $request, DeliveryRecord::STATUS_NEEDS_REASSIGNMENT, 'Field manager declined; reassignment required', $data['reason'] ?? null);
         });
         return response()->json(['data' => $this->payload($deliveryRecord->fresh())]);
     }
@@ -61,7 +61,7 @@ class RiderAssignmentController extends Controller
         if ($this->isV1($request)) abort_unless($deliveryRecord->canTransitionTo($data['status']), 422, 'Invalid custody transition.');
         $timestamps = match ($data['status']) { DeliveryRecord::STATUS_PICKED_UP => ['picked_up_at' => now()], DeliveryRecord::STATUS_FAILED => ['failed_at' => now()], DeliveryRecord::STATUS_CANCELLED => ['cancelled_at' => now()], default => [] };
         $deliveryRecord->update(['status' => $data['status'], ...$timestamps]);
-        $this->event($deliveryRecord, $request, $data['status'], match ($data['status']) { 'picked_up' => 'Files collected from office', 'in_transit' => 'Rider is in transit', 'failed' => 'Delivery failed', 'cancelled' => 'Delivery cancelled', default => 'Delivery updated' }, $data['notes'] ?? null, $data);
+        $this->event($deliveryRecord, $request, $data['status'], match ($data['status']) { 'picked_up' => 'Files collected from office', 'in_transit' => 'Field manager is in transit', 'failed' => 'Delivery failed', 'cancelled' => 'Delivery cancelled', default => 'Delivery updated' }, $data['notes'] ?? null, $data);
         return response()->json(['data' => $this->payload($deliveryRecord->fresh())]);
     }
 
@@ -107,7 +107,15 @@ class RiderAssignmentController extends Controller
         return response()->json(['data' => $this->payload($deliveryRecord->fresh())]);
     }
 
-    private function authorizeAssignment(Request $request, DeliveryRecord $record): void { abort_unless($request->user()?->isRider(), 403); abort_unless($record->assigned_rider_id === $request->user()->id, 403); }
+    private function authorizeAssignment(Request $request, DeliveryRecord $record): void
+    {
+        abort_unless($request->user()?->isRider(), 403, 'Field manager access is required.');
+        abort_unless(
+            (string) $record->assigned_rider_id === (string) $request->user()->getKey(),
+            403,
+            'This assignment is no longer assigned to your field manager account. Refresh your queue.'
+        );
+    }
     private function isV1(Request $request): bool { return str_starts_with($request->path(), 'api/v1/'); }
     private function event(DeliveryRecord $record, Request $request, string $status, string $label, ?string $notes = null, array $coords = []): void { $record->events()->create(['user_id' => $request->user()->id, 'status' => $status, 'label' => $label, 'source' => $this->isV1($request) ? 'mobile' : 'legacy_api', 'notes' => $notes, 'latitude' => $coords['latitude'] ?? null, 'longitude' => $coords['longitude'] ?? null]); }
 

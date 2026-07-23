@@ -17,7 +17,7 @@
     <h1 class="signal">MK/GEO Delivery Report</h1>
     <div class="meta">Period: {{ $from ?: 'All time' }} — {{ $to ?: 'Current' }} / Generated {{ now()->timezone('Asia/Manila')->format('d M Y H:i') }}</div>
     <table>
-        <thead><tr><th>Date</th><th>Tracking</th><th>Client</th><th>Rider</th><th>Status</th><th>Delivered</th></tr></thead>
+        <thead><tr><th>Date</th><th>Tracking</th><th>Client</th><th>Field Manager</th><th>Status</th><th>Delivered</th></tr></thead>
         <tbody>
         @forelse ($records as $record)
             <tr><td>{{ $record->date?->format('Y-m-d') }}</td><td>{{ $record->tracking_number }}</td><td>{{ $record->client_name }}</td><td>{{ $record->assignedRider?->name ?? $record->assigned_rider }}</td><td>{{ str_replace('_', ' ', strtoupper($record->status)) }}</td><td>{{ $record->delivered_at?->timezone('Asia/Manila')->format('Y-m-d H:i') ?? '—' }}</td></tr>

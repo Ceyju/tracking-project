@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Str;
 
 class DeliveryRecord extends Model
@@ -86,7 +87,7 @@ class DeliveryRecord extends Model
             $record->events()->create([
                 'user_id' => auth()->id(),
                 'status' => $record->status,
-                'label' => $record->status === self::STATUS_DRAFT ? 'Delivery drafted' : 'Rider offer created',
+                'label' => $record->status === self::STATUS_DRAFT ? 'Delivery drafted' : 'Field manager offer created',
                 'source' => 'admin',
             ]);
         });
@@ -134,6 +135,11 @@ class DeliveryRecord extends Model
     public function events(): HasMany
     {
         return $this->hasMany(DeliveryEvent::class);
+    }
+
+    public function fieldVisit(): HasOne
+    {
+        return $this->hasOne(FieldVisit::class);
     }
 
     public function publicTrackingUrl(): string
